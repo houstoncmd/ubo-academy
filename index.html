@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UBO Training · การดึงข้อมูล Enlite สองภาษา (TH/EN)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0f172a; --navy2:#1e293b; --gold:#f59e0b; --gold-soft:#fef3c7;
+    --ink:#1e293b; --muted:#64748b; --line:#e2e8f0; --bg:#f8fafc; --white:#fff;
+    --teal:#0d9488; --rose:#e11d48;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:'Noto Sans Thai',system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:16px;line-height:1.75}
+  /* ---------- topbar ---------- */
+  .topbar{position:sticky;top:0;z-index:50;background:var(--navy);color:#fff;
+    display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:56px;
+    border-bottom:3px solid var(--gold)}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.5px}
+  .brand .logo{width:28px;height:28px;border-radius:6px;background:var(--gold);color:var(--navy);
+    display:grid;place-items:center;font-size:14px;font-weight:700}
+  .brand small{font-weight:400;color:#94a3b8;font-size:12px;margin-left:4px}
+  .topmeta{font-size:13px;color:#94a3b8}
+  .topmeta b{color:var(--gold);font-weight:600}
+  /* ---------- layout ---------- */
+  .shell{display:flex;max-width:1200px;margin:0 auto;min-height:calc(100vh - 56px)}
+  /* ---------- sidebar ---------- */
+  .sidebar{width:280px;flex:none;background:var(--white);border-right:1px solid var(--line);
+    padding:28px 0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto}
+  .sidebar h4{font-size:12px;text-transform:uppercase;letter-spacing:2px;color:var(--muted);
+    padding:0 24px;margin-bottom:12px}
+  .toc a{display:flex;gap:10px;align-items:baseline;padding:9px 24px;color:var(--ink);
+    text-decoration:none;font-size:14.5px;border-left:3px solid transparent;transition:.15s}
+  .toc a:hover{background:#f1f5f9}
+  .toc a.active{border-left-color:var(--gold);background:var(--gold-soft);font-weight:600}
+  .toc a .no{font-size:11px;font-weight:700;color:var(--gold);min-width:22px}
+  .prog{margin:20px 24px 0;padding-top:16px;border-top:1px dashed var(--line)}
+  .prog .lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px}
+  .prog .bar{height:6px;border-radius:3px;background:#e2e8f0;overflow:hidden}
+  .prog .bar i{display:block;height:100%;width:14%;background:linear-gradient(90deg,var(--gold),#fbbf24)}
+  /* ---------- main ---------- */
+  main{flex:1;padding:44px 56px 80px;background:var(--bg);max-width:920px}
+  .crumb{font-size:13px;color:var(--muted);margin-bottom:14px}
+  .crumb b{color:var(--gold)}
+  .hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;
+    border-radius:16px;padding:40px 44px;position:relative;overflow:hidden;margin-bottom:36px}
+  .hero::after{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;
+    border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.25),transparent 70%)}
+  .hero .kicker{display:inline-block;background:var(--gold);color:var(--navy);font-size:12px;
+    font-weight:700;letter-spacing:1.5px;padding:4px 12px;border-radius:99px;margin-bottom:16px}
+  .hero h1{font-size:32px;line-height:1.35;font-weight:700;max-width:640px}
+  .hero p.sub{color:#cbd5e1;margin-top:12px;max-width:640px;font-size:15.5px}
+  .hero .meta{display:flex;gap:22px;margin-top:24px;flex-wrap:wrap;font-size:13px;color:#94a3b8;position:relative;z-index:1}
+  .hero .meta b{color:#fff;font-weight:600}
+  .hero .meta .dot{width:6px;height:6px;border-radius:50%;background:var(--gold);display:inline-block;margin-right:6px}
+  /* ---------- objective box ---------- */
+  .objectives{background:var(--white);border:1px solid var(--line);border-left:5px solid var(--gold);
+    border-radius:12px;padding:26px 32px;margin-bottom:36px}
+  .objectives h3{font-size:16px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .objectives h3 .ico{width:24px;height:24px;border-radius:6px;background:var(--gold-soft);
+    display:grid;place-items:center;font-size:13px}
+  .objectives ul{list-style:none}
+  .objectives li{padding:6px 0 6px 30px;position:relative;font-size:15px}
+  .objectives li::before{content:"✓";position:absolute;left:4px;color:var(--teal);font-weight:700}
+  /* ---------- sections ---------- */
+  section{background:var(--white);border:1px solid var(--line);border-radius:14px;
+    padding:34px 40px;margin-bottom:28px}
+  section h2{font-size:21px;display:flex;align-items:center;gap:12px;margin-bottom:6px;color:var(--navy)}
+  section h2 .num{width:34px;height:34px;border-radius:9px;background:var(--navy);color:var(--gold);
+    display:grid;place-items:center;font-size:15px;font-weight:700;flex:none}
+  section .lead{color:var(--muted);font-size:14.5px;margin-bottom:20px;padding-left:46px}
+  section h3{font-size:16px;margin:24px 0 10px;color:var(--navy)}
+  p{margin-bottom:12px}
+  /* ---------- flow diagram ---------- */
+  .flow{display:flex;flex-direction:column;gap:0;align-items:center;margin:22px 0}
+  .fnode{background:#f8fafc;border:2px solid var(--line);border-radius:10px;padding:12px 22px;
+    font-size:14px;font-weight:500;text-align:center;max-width:520px;width:100%}
+  .fnode b{color:var(--navy)}
+  .fnode.accent{border-color:var(--gold);background:var(--gold-soft)}
+  .fnode.dark{background:var(--navy);border-color:var(--navy);color:#fff}
+  .fnode.dark b{color:var(--gold)}
+  .fnode.teal{border-color:var(--teal);background:#f0fdfa}
+  .farrow{width:2px;height:26px;background:var(--muted);position:relative}
+  .farrow::after{content:"";position:absolute;bottom:0;left:-4px;border:5px solid transparent;border-top:7px solid var(--muted)}
+  .fsplit{display:flex;gap:14px;width:100%;max-width:520px;justify-content:center}
+  .fsplit .fnode{flex:1;max-width:250px}
+  .fmerge{position:relative}
+  .fjoin{width:100%;max-width:520px;height:26px;display:flex;justify-content:center;gap:200px}
+  .fjoin span{width:2px;background:var(--muted);height:13px}
+  .fjoin .bridge{width:200px;height:2px;background:var(--muted);align-self:flex-start;margin-top:13px;position:relative}
+  .fjoin .bridge::after{content:"";position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+    border:5px solid transparent;border-top:7px solid var(--muted)}
+  .fjoin2{display:flex;justify-content:center}
+  /* ---------- tables ---------- */
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:14px 0}
+  th{background:var(--navy);color:#fff;text-align:left;padding:11px 14px;font-weight:600;font-size:13px}
+  td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:nth-child(even) td{background:#f8fafc}
+  td code, p code, li code{background:#f1f5f9;border:1px solid var(--line);border-radius:5px;
+    padding:1px 7px;font-size:13px;font-family:ui-monospace,Menlo,monospace;color:#be123c}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px}
+  .tag.new{background:#dcfce7;color:#15803d}
+  .tag.keep{background:#e0e7ff;color:#4338ca}
+  .tag.warn{background:#fee2e2;color:#b91c1c}
+  /* ---------- callouts ---------- */
+  .note{border-radius:10px;padding:16px 20px;font-size:14.5px;margin:18px 0;display:flex;gap:12px}
+  .note .ic{font-size:18px;flex:none}
+  .note.tip{background:#f0fdfa;border:1px solid #99f6e4}
+  .note.warn{background:#fffbeb;border:1px solid #fde68a}
+  .note.key{background:var(--gold-soft);border:1px solid #fcd34d}
+  /* ---------- lesson grid ---------- */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+  .card{border:1px solid var(--line);border-radius:10px;padding:18px 20px;background:#fff}
+  .card h4{font-size:14px;color:var(--navy);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+  .card h4 .pill{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--navy);color:var(--gold)}
+  .card p{font-size:13.5px;color:var(--muted);margin:0}
+  /* ---------- timeline ---------- */
+  .timeline{list-style:none;margin:18px 0 6px;counter-reset:step}
+  .timeline li{counter-increment:step;position:relative;padding:0 0 22px 46px;border-left:2px solid var(--line);margin-left:14px}
+  .timeline li:last-child{border-left-color:transparent;padding-bottom:4px}
+  .timeline li::before{content:counter(step);position:absolute;left:-15px;top:0;width:28px;height:28px;
+    border-radius:50%;background:var(--navy);color:var(--gold);font-size:13px;font-weight:700;
+    display:grid;place-items:center;border:3px solid var(--bg)}
+  .timeline li b{display:block;font-size:14.5px;color:var(--navy)}
+  .timeline li span{font-size:13.5px;color:var(--muted)}
+  .timeline .who{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;margin-top:5px;margin-right:6px}
+  .who.hou{background:#ede9fe;color:#6d28d9}
+  .who.t3{background:#dbeafe;color:#1d4ed8}
+  /* ---------- takeaway ---------- */
+  .takeaway{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border:none}
+  .takeaway h2{color:#fff}
+  .takeaway h2 .num{background:var(--gold);color:var(--navy)}
+  .takeaway ol{padding-left:22px}
+  .takeaway li{padding:7px 0;font-size:15px}
+  .takeaway li::marker{color:var(--gold);font-weight:700}
+  /* ---------- footer nav ---------- */
+  .lessonnav{display:flex;justify-content:space-between;gap:16px;margin-top:32px}
+  .lessonnav a{flex:1;text-decoration:none;border:1px solid var(--line);border-radius:12px;
+    padding:16px 20px;background:#fff;transition:.15s}
+  .lessonnav a:hover{border-color:var(--gold);transform:translateY(-2px)}
+  .lessonnav .dir{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px}
+  .lessonnav .t{font-size:14.5px;font-weight:600;color:var(--navy);display:block;margin-top:3px}
+  .lessonnav .next{text-align:right}
+  .docfoot{text-align:center;color:var(--muted);font-size:12.5px;margin-top:36px;padding-top:20px;border-top:1px solid var(--line)}
+  /* ---------- responsive ---------- */
+  @media(max-width:900px){
+    .sidebar{display:none}
+    main{padding:28px 18px 60px}
+    .hero{padding:28px 22px}
+    .hero h1{font-size:24px}
+    section{padding:24px 18px}
+    section .lead{padding-left:0}
+    .grid2{grid-template-columns:1fr}
+    .fsplit{flex-direction:column;align-items:center}
+    .fsplit .fnode{max-width:100%}
+    .topmeta{display:none}
+    .lessonnav{flex-direction:column}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><span class="logo">U</span> UBO ACADEMY <small>Training Portal</small></div>
+  <div class="topmeta">หลักสูตร: <b>Enlite Integration</b> · บทที่ 3 จาก 7</div>
+</div>
+
+<div class="shell">
+
+  <!-- ═══════════ SIDEBAR ═══════════ -->
+  <aside class="sidebar">
+    <h4>สารบัญหลักสูตร</h4>
+    <nav class="toc">
+      <a href="#s1" class="active"><span class="no">01</span> เป้าหมายการเรียนรู้</a>
+      <a href="#s2"><span class="no">02</span> ทำไมต้องดึงข้อมูล 2 ภาษา</a>
+      <a href="#s3"><span class="no">03</span> สถาปัตยกรรม: Dual Fetch</a>
+      <a href="#s4"><span class="no">04</span> การรวมระเบียน (Merge)</a>
+      <a href="#s5"><span class="no">05</span> รูปแบบข้อมูลตอบกลับ</a>
+      <a href="#s6"><span class="no">06</span> Cache และ Fallback</a>
+      <a href="#s7"><span class="no">07</span> แผนการนำไปใช้งาน</a>
+      <a href="#s8"><span class="no">08</span> สรุปบทเรียน</a>
+    </nav>
+    <div class="prog">
+      <div class="lbl"><span>ความคืบหน้า</span><span>14%</span></div>
+      <div class="bar"><i></i></div>
+    </div>
+  </aside>
+
+  <!-- ═══════════ MAIN ═══════════ -->
+  <main>
+    <div class="crumb">หลักสูตร Enlite Integration &nbsp;›&nbsp; <b>บทที่ 3: การดึงข้อมูลสองภาษา</b></div>
+
+    <!-- HERO -->
+    <div class="hero">
+      <span class="kicker">บทเรียนที่ 3</span>
+      <h1>การดึงข้อมูล Enlite สองภาษา (TH/EN) และการรวมระเบียนเข้าด้วยกัน</h1>
+      <p class="sub">เรียนรู้วิธียิง API Enlite คู่ขนานสองภาษา เก็บผลลัพธ์อย่างไรไม่ให้ชนกัน และแสดงชื่อบุคคล/นิติบุคคลได้ทั้งภาษาไทยและภาษาอังกฤษในผลลัพธ์เดียว</p>
+      <div class="meta">
+        <span><span class="dot"></span>เวลาอ่าน <b>~8 นาที</b></span>
+        <span><span class="dot"></span>ระดับ <b>Intermediate</b></span>
+        <span><span class="dot"></span>อัปเดต <b>5 พ.ย. 2569</b></span>
+      </div>
+    </div>
+
+    <!-- 1 OBJECTIVES -->
+    <section id="s1">
+      <h2><span class="num">1</span> เป้าหมายการเรียนรู้</h2>
+      <p class="lead">จบบทเรียนนี้ ผู้เรียนจะสามารถ…</p>
+      <div class="objectives" style="margin-bottom:0">
+        <h3><span class="ico">◎</span> สิ่งที่จะได้เรียนรู้</h3>
+        <ul>
+          <li>อธิบายได้ว่าทำไมข้อมูล Enlite จึงต้องยิง <b>2 ครั้ง (ภาษาไทย + ภาษาอังกฤษ)</b></li>
+          <li>วาด flow การยิงคู่ขนาน (parallel fetch) และระบุ cache ต่อภาษา</li>
+          <li>เลือกวิธีจับคู่ระเบียนถูกต้อง — ด้วย <b>ตำแหน่ง (level + seq)</b> ไม่ใช่ชื่อ</li>
+          <li>ระบุ field ใหม่ที่เพิ่มใน API Response และผลกระทบต่อผู้บริโภคข้อมูล</li>
+          <li>อธิบายพฤติกรรมเมื่อภาษาใดภาษาหนึ่งล้มเหลว (graceful fallback)</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 2 WHY -->
+    <section id="s2">
+      <h2><span class="num">2</span> ทำไมต้องดึงข้อมูล 2 ภาษา</h2>
+      <p class="lead">ข้อจำกัดของต้นทางข้อมูลที่ทำให้ต้องยิงสองครั้ง</p>
+      <p>Enlite เปิดให้เรียกข้อมูลได้ <b>ครั้งละ 1 ภาษา</b> ต่อ 1 คำขอ โดยระบุผ่าน element <code>&lt;language&gt;</code> โครงสร้างระเบียนเหมือนกันทุกประการต่างแค่ชื่อที่บันทึกไว้คนละชุด</p>
+      <div class="grid2">
+        <div class="card">
+          <h4><span class="pill">TH</span> เวอร์ชันภาษาไทย</h4>
+          <p>ชื่อบุคคล ชื่อบริษัทผู้ถือ และชื่อถนน/ที่อยู่ บันทึกเป็นภาษาไทย เช่น "นายสมชาย ใจดี" / "บริษัท เอส จำกัด"</p>
+        </div>
+        <div class="card">
+          <h4><span class="pill">EN</span> เวอร์ชันภาษาอังกฤษ</h4>
+          <p>ระเบียนชุดเดียวกันแต่ชื่อเป็นอังกฤษ เช่น "Mr. Somchai Jaidee" / "S CO., LTD." — ตัวอย่างจริง: 0105565005891 → "Ekachai Yimsakul"</p>
+        </div>
+      </div>
+      <div class="note warn"><span class="ic">⚠️</span><div><b>ข้อจำกัดสำคัญ:</b> ต้นทาง<b>ไม่มีชื่อ 2 ช่องใน response เดียว</b> — ระบบแปลงภาษาเองไม่ได้ (ไม่มีฐานข้อมูลชื่อคู่ และไม่ควรเดา) จึงต้องยิงทั้งสองภาษาแล้วรวมผลเอง</div></div>
+    </section>
+
+    <!-- 3 ARCH -->
+    <section id="s3">
+      <h2><span class="num">3</span> สถาปัตยกรรม: Dual-Language Fetch</h2>
+      <p class="lead">ยิงคู่ขนาน · เก็บ cache แยกภาษา · รวมผลด้วยตำแหน่งระเบียน</p>
+      <div class="flow">
+        <div class="fnode"><b>รับเลขทะเบียนนิติบุคคล</b> (13 หลัก)</div>
+        <div class="farrow"></div>
+        <div class="fnode accent">มี Cache วันนี้ทั้ง TH และ EN หรือไม่?</div>
+        <div class="farrow"></div>
+        <div class="fnode dark"><b>asyncio.gather()</b> — ยิง 2 คำขอคู่ขนาน</div>
+        <div class="fsplit" style="margin-top:6px">
+          <div class="fnode teal">POST <code>&lt;language&gt;TH</code></div>
+          <div class="fnode teal">POST <code>&lt;language&gt;EN</code></div>
+        </div>
+        <div class="farrow"></div>
+        <div class="fnode">บันทึก <b>Cache แยกต่อภาษา</b> — <code>enlite:{regis}:th:{date}</code> / <code>:en:{date}</code></div>
+        <div class="farrow"></div>
+        <div class="fnode accent"><b>MERGE</b> — จับคู่ระเบียนด้วยตำแหน่ง (level + seq)</div>
+        <div class="farrow"></div>
+        <div class="fnode">Ownership Engine คำนวณสัดส่วนหุ้น <b>บนชุด TH ชุดเดียว</b></div>
+        <div class="farrow"></div>
+        <div class="fnode dark"><b>Response</b> — ชื่อ <code>*_th</code> + <code>*_en</code> ครบทุก field</div>
+      </div>
+      <div class="note tip"><span class="ic">💡</span><div><b>_latency ไม่เพิ่ม:</b> สองคำขอวิ่งคู่ขนาน เวลาประมวลผลใกล้เคียงการยิงครั้งเดียว — และ regis เดิมภายในวันเดิมจะไม่ยิงซ้ำ (cache hit)</div></div>
+    </section>
+
+    <!-- 4 MERGE -->
+    <section id="s4">
+      <h2><span class="num">4</span> การรวมระเบียน (Merge Rules)</h2>
+      <p class="lead">จับคู่อย่างไรให้ถูกต้องเมื่อชื่อคนละภาษา</p>
+      <table>
+        <thead><tr><th style="width:26%">ประเภทระเบียน</th><th style="width:34%">วิธีจับคู่</th><th>เหตุผล</th></tr></thead>
+        <tbody>
+          <tr><td><b>นิติบุคคล</b> (ผู้ถือหุ้นบริษัท)</td><td><code>registration_id</code></td><td>เลขทะเบียนตรงกัน 100% ทั้งสองภาษา</td></tr>
+          <tr><td><b>บุคคล / กรรมการ</b></td><td><code>level</code> + <code>seq</code> (ตำแหน่ง)</td><td>บุคคลไม่มี ID — โครงระเบียนตรงกันทุกแถว ต่างแค่ชื่อ — <b>ห้าม match ด้วยชื่อ</b> เพราะคนละภาษาอยู่แล้ว</td></tr>
+          <tr><td><b>คู่บังคับ</b> (paired cache)</td><td>TH/EN ต้องเป็นชุดวันเดียวกัน</td><td>กันกรณี data generation คนละชุด — ลำดับ/สัดส่วนอาจต่างกัน</td></tr>
+        </tbody>
+      </table>
+      <div class="note key"><span class="ic">🔑</span><div><b>หลักคิด:</b> รวมผล <i>หลัง</i> คำนวณ — Ownership Engine ใช้ชุด TH ชุดเดียวคำนวณสัดส่วนและสายการถือหุ้นให้จบ แล้วจึง "เติม" ชื่อภาษาอังกฤษในขั้นตอนสุดท้าย เพื่อไม่ให้ graph/percent คลาดเคลื่อน</div></div>
+    </section>
+
+    <!-- 5 RESPONSE -->
+    <section id="s5">
+      <h2><span class="num">5</span> รูปแบบข้อมูลตอบกลับ</h2>
+      <p class="lead">Field ที่เพิ่มขึ้น — เทียบเดิมกับใหม่</p>
+      <table>
+        <thead><tr><th style="width:22%">ส่วนที่แสดงผล</th><th style="width:30%">เดิม</th><th style="width:34%">ใหม่</th><th>สถานะ</th></tr></thead>
+        <tbody>
+          <tr><td>ผู้ถือหุ้น (UBO)</td><td><code>person_name</code></td><td><code>person_name_th</code> · <code>person_name_en</code></td><td><span class="tag new">เพิ่มใหม่</span></td></tr>
+          <tr><td>กรรมการ</td><td><code>full_name</code></td><td><code>full_name_th</code> · <code>full_name_en</code></td><td><span class="tag new">เพิ่มใหม่</span></td></tr>
+          <tr><td>สายถือหุ้น (paths)</td><td><code>entity_name</code></td><td><code>entity_name_th</code> · <code>entity_name_en</code></td><td><span class="tag new">เพิ่มใหม่</span></td></tr>
+          <tr><td>ชื่อบริษัทเป้าหมาย</td><td><code>name_th</code> · <code>name_en</code></td><td>คงเดิม</td><td><span class="tag keep">มีอยู่แล้ว</span></td></tr>
+          <tr><td>ชื่อเดิมทั้งหมด</td><td><code>person_name</code> ฯลฯ</td><td>ยังส่งต่อเหมือนเดิม (= ภาษาไทย)</td><td><span class="tag keep">เข้ากันได้</span></td></tr>
+        </tbody>
+      </table>
+      <div class="note tip"><span class="ic">💡</span><div>ผู้บริโภคเดิมที่ยังไม่อัปเดตโค้ด <b>ใช้ต่อได้ทันที</b> — field เดิมไม่ถูกตัดออก เพียงแต่จะได้ชื่อไทยเป็นค่าหลักเหมือนเดิม</div></div>
+    </section>
+
+    <!-- 6 CACHE/FALLBACK -->
+    <section id="s6">
+      <h2><span class="num">6</span> Cache และ Fallback</h2>
+      <p class="lead">ระบบต้องไม่ล้มเมื่อภาษาใดภาษาหนึ่งมีปัญหา</p>
+      <h3>กลไก Cache</h3>
+      <table>
+        <thead><tr><th style="width:34%">รายการ</th><th>รายละเอียด</th></tr></thead>
+        <tbody>
+          <tr><td><code>enlite:{regis}:th:{date}</code></td><td>แยกต่อภาษา หมดอายุเที่ยงคืน (ICT)</td></tr>
+          <tr><td><code>paired cache rule</code></td><td>ถ้าภาษาใดขาด → ยิงคู่ใหม่ทั้งคู่ (ไม่เอาสองวันมารวมกัน)</td></tr>
+          <tr><td>ผลตอบแทน</td><td>regis ซ้ำภายในวันเดิม = ไม่ยิงซ้ำเลย · ลด load ต่อ Enlite ได้ x2</td></tr>
+        </tbody>
+      </table>
+      <h3>พฤติกรรมเมื่อล้มเหลว</h3>
+      <div class="grid2">
+        <div class="card"><h4><span class="pill" style="background:#fee2e2;color:#b91c1c">EN</span> ยิง EN ไม่สำเร็จ</h4><p>คง <code>*_en = null</code> ทุก field + เพิ่ม warning — คำขอ<b>ยังสำเร็จ 200</b> ด้วยชื่อไทย</p></div>
+        <div class="card"><h4><span class="pill" style="background:#fee2e2;color:#b91c1c">TH</span> ยิง TH ไม่สำเร็จ</h4><p>ล้มทั้งคู่ → ตอบ 503 <code>UPSTREAM_UNAVAILABLE</code> ตาม contract เดิม (ชุดข้อมูลต้องมาจากวันเดียวกัน)</p></div>
+      </div>
+    </section>
+
+    <!-- 7 PLAN -->
+    <section id="s7">
+      <h2><span class="num">7</span> แผนการนำไปใช้งาน</h2>
+      <p class="lead">ลำดับงานที่จะส่งมอบ — เริ่มจากตรวจสอบของจริงก่อนเขียนโค้ด</p>
+      <ol class="timeline">
+        <li><b>Discovery — ยืนยัน parameter ของ Enlite จริง</b><span>ทดลองยิง 2 เวอร์ชัน เทียบผลลัพธ์จริงว่าช่องไหนเปลี่ยนบ้าง + แก้ mock ให้รองรับ <code>&lt;language&gt;</code></span><br><span class="who hou">Houston</span><span class="who t3">T3</span></li>
+        <li><b>Client — ฟังก์ชันยิงคู่ขนาน + Cache แยกภาษา</b><span><code>fetch(regis, lang)</code> + <code>asyncio.gather</code> + paired-cache rule</span><br><span class="who t3">T3</span></li>
+        <li><b>Merge — จับคู่ตำแหน่ง + เพิ่ม field _en</b><span>raw → parser → engine ส่งต่อชื่ออังกฤษทุกชั้น</span><br><span class="who t3">T3</span></li>
+        <li><b>API &amp; หน้าผลลัพธ์ — เพิ่ม field แสดงผล</b><span>UBO candidates · directors · paths · External API response</span><br><span class="who t3">T3</span></li>
+        <li><b>เอกสาร — อัปเดตสเปก OpenAPI + คู่มือ</b><span>Swagger, Developer Guide (ฉบับทีมพัฒนา + ฉบับภายนอก)</span><br><span class="who hou">Houston</span></li>
+        <li><b>ทดสอบ E2E</b><span>ตัวอย่าง regis <code>0105565005891</code> + scenario fallback</span><br><span class="who t3">T3</span></li>
+      </ol>
+    </section>
+
+    <!-- 8 TAKEAWAY -->
+    <section id="s8" class="takeaway">
+      <h2><span class="num">8</span> สรุปบทเรียน</h2>
+      <p class="lead" style="color:#94a3b8">สิ่งสำคัญที่ควรจดจำจากบทเรียนนี้</p>
+      <ol>
+        <li>Enlite ให้ชื่อ <b>ครั้งละ 1 ภาษา</b> — ต้องยิง 2 ครั้ง แล้วรวมเอง แปลงเองไม่ได้</li>
+        <li>ยิง <b>คู่ขนาน</b> + เก็บ <b>cache แยกภาษา</b> → latency ไม่เพิ่ม, regis ซ้ำวันเดิมไม่ยิงซ้ำ</li>
+        <li>จับคู่ระเบียนด้วย <code>registration_id</code> (บริษัท) และ <code>level + seq</code> (บุคคล) — <b>ไม่ใช่ชื่อ</b></li>
+        <li>คำนวณก่อน <b>เติมชื่อทีหลัง</b> — engine ใช้ชุดเดียว ไม่ปน</li>
+        <li>เดิมค้างไว้ = <b>เข้ากันได้กับระบบเดิม</b> · EN ล้มเหลว = ยังตอบ 200 ด้วยชื่อไทย</li>
+      </ol>
+    </section>
+
+    <div class="lessonnav">
+      <a href="#"><span class="dir">‹ บทก่อนหน้า</span><span class="t">บทที่ 2: รูปแบบข้อมูลจาก Enlite</span></a>
+      <a href="#" class="next"><span class="dir">บทถัดไป ›</span><span class="t">บทที่ 4: Ownership Engine และเส้นทางการถือหุ้น</span></a>
+    </div>
+
+    <div class="docfoot">UBO Academy · Training Document Sample · เอกสารตัวอย่างสำหรับนำเสนอบนเว็บไซต์ · อัปเดต 5 พ.ย. 2569</div>
+  </main>
+</div>
+
+<script>
+  // scrollspy — highlight TOC
+  const links = document.querySelectorAll('.toc a');
+  const secs = [...document.querySelectorAll('section')];
+  const io = new IntersectionObserver(es=>{
+    es.forEach(e=>{ if(e.isIntersecting){
+      links.forEach(l=>l.classList.toggle('active', l.getAttribute('href')==='#'+e.target.id));
+    }});
+  },{rootMargin:'-30% 0px -60% 0px'});
+  secs.forEach(s=>io.observe(s));
+</script>
+</body>
+</html>
