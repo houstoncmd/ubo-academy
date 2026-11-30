@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>UBO Training · การดึงข้อมูล Enlite สองภาษา (TH/EN)</title>
+<title>UBO API Spec · คู่มือการสร้าง API Specification และตัวอย่าง Request/Response</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -74,6 +74,14 @@
   section .lead{color:var(--muted);font-size:14.5px;margin-bottom:20px;padding-left:46px}
   section h3{font-size:16px;margin:24px 0 10px;color:var(--navy)}
   p{margin-bottom:12px}
+  /* ---------- code blocks ---------- */
+  pre{background:var(--navy);color:#e2e8f0;border-radius:10px;padding:18px 20px;
+    font-size:13px;line-height:1.65;overflow-x:auto;margin:14px 0;
+    font-family:ui-monospace,Menlo,Consolas,monospace}
+  pre .c{color:#7dd3fc}
+  pre .k{color:#fbbf24}
+  pre .s{color:#86efac}
+  pre .m{color:#fda4af}
   /* ---------- flow diagram ---------- */
   .flow{display:flex;flex-direction:column;gap:0;align-items:center;margin:22px 0}
   .fnode{background:#f8fafc;border:2px solid var(--line);border-radius:10px;padding:12px 22px;
@@ -87,13 +95,6 @@
   .farrow::after{content:"";position:absolute;bottom:0;left:-4px;border:5px solid transparent;border-top:7px solid var(--muted)}
   .fsplit{display:flex;gap:14px;width:100%;max-width:520px;justify-content:center}
   .fsplit .fnode{flex:1;max-width:250px}
-  .fmerge{position:relative}
-  .fjoin{width:100%;max-width:520px;height:26px;display:flex;justify-content:center;gap:200px}
-  .fjoin span{width:2px;background:var(--muted);height:13px}
-  .fjoin .bridge{width:200px;height:2px;background:var(--muted);align-self:flex-start;margin-top:13px;position:relative}
-  .fjoin .bridge::after{content:"";position:absolute;bottom:0;left:50%;transform:translateX(-50%);
-    border:5px solid transparent;border-top:7px solid var(--muted)}
-  .fjoin2{display:flex;justify-content:center}
   /* ---------- tables ---------- */
   table{width:100%;border-collapse:collapse;font-size:14px;margin:14px 0}
   th{background:var(--navy);color:#fff;text-align:left;padding:11px 14px;font-weight:600;font-size:13px}
@@ -105,19 +106,20 @@
   .tag.new{background:#dcfce7;color:#15803d}
   .tag.keep{background:#e0e7ff;color:#4338ca}
   .tag.warn{background:#fee2e2;color:#b91c1c}
+  .tag.opt{background:#fef3c7;color:#b45309}
   /* ---------- callouts ---------- */
   .note{border-radius:10px;padding:16px 20px;font-size:14.5px;margin:18px 0;display:flex;gap:12px}
   .note .ic{font-size:18px;flex:none}
   .note.tip{background:#f0fdfa;border:1px solid #99f6e4}
   .note.warn{background:#fffbeb;border:1px solid #fde68a}
   .note.key{background:var(--gold-soft);border:1px solid #fcd34d}
-  /* ---------- lesson grid ---------- */
+  /* ---------- cards ---------- */
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
   .card{border:1px solid var(--line);border-radius:10px;padding:18px 20px;background:#fff}
   .card h4{font-size:14px;color:var(--navy);margin-bottom:8px;display:flex;align-items:center;gap:8px}
   .card h4 .pill{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--navy);color:var(--gold)}
   .card p{font-size:13.5px;color:var(--muted);margin:0}
-  /* ---------- timeline ---------- */
+  /* ---------- steps ---------- */
   .timeline{list-style:none;margin:18px 0 6px;counter-reset:step}
   .timeline li{counter-increment:step;position:relative;padding:0 0 22px 46px;border-left:2px solid var(--line);margin-left:14px}
   .timeline li:last-child{border-left-color:transparent;padding-bottom:4px}
@@ -126,9 +128,6 @@
     display:grid;place-items:center;border:3px solid var(--bg)}
   .timeline li b{display:block;font-size:14.5px;color:var(--navy)}
   .timeline li span{font-size:13.5px;color:var(--muted)}
-  .timeline .who{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;margin-top:5px;margin-right:6px}
-  .who.hou{background:#ede9fe;color:#6d28d9}
-  .who.t3{background:#dbeafe;color:#1d4ed8}
   /* ---------- takeaway ---------- */
   .takeaway{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border:none}
   .takeaway h2{color:#fff}
@@ -136,14 +135,13 @@
   .takeaway ol{padding-left:22px}
   .takeaway li{padding:7px 0;font-size:15px}
   .takeaway li::marker{color:var(--gold);font-weight:700}
-  /* ---------- footer nav ---------- */
+  /* ---------- resource nav ---------- */
   .lessonnav{display:flex;justify-content:space-between;gap:16px;margin-top:32px}
   .lessonnav a{flex:1;text-decoration:none;border:1px solid var(--line);border-radius:12px;
     padding:16px 20px;background:#fff;transition:.15s}
   .lessonnav a:hover{border-color:var(--gold);transform:translateY(-2px)}
   .lessonnav .dir{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px}
   .lessonnav .t{font-size:14.5px;font-weight:600;color:var(--navy);display:block;margin-top:3px}
-  .lessonnav .next{text-align:right}
   .docfoot{text-align:center;color:var(--muted);font-size:12.5px;margin-top:36px;padding-top:20px;border-top:1px solid var(--line)}
   /* ---------- responsive ---------- */
   @media(max-width:900px){
@@ -158,30 +156,31 @@
     .fsplit .fnode{max-width:100%}
     .topmeta{display:none}
     .lessonnav{flex-direction:column}
+    pre{font-size:11.5px;padding:14px}
   }
 </style>
 </head>
 <body>
 
 <div class="topbar">
-  <div class="brand"><span class="logo">U</span> UBO ACADEMY <small>Training Portal</small></div>
-  <div class="topmeta">หลักสูตร: <b>Enlite Integration</b> · บทที่ 3 จาก 7</div>
+  <div class="brand"><span class="logo">U</span> UBO API <small>Specification Guide</small></div>
+  <div class="topmeta">เอกสารอ้างอิง: <b>External API Spec v1.2.1</b></div>
 </div>
 
 <div class="shell">
 
   <!-- ═══════════ SIDEBAR ═══════════ -->
   <aside class="sidebar">
-    <h4>สารบัญหลักสูตร</h4>
+    <h4>สารบัญ</h4>
     <nav class="toc">
-      <a href="#s1" class="active"><span class="no">01</span> เป้าหมายการเรียนรู้</a>
-      <a href="#s2"><span class="no">02</span> ทำไมต้องดึงข้อมูล 2 ภาษา</a>
-      <a href="#s3"><span class="no">03</span> สถาปัตยกรรม: Dual Fetch</a>
-      <a href="#s4"><span class="no">04</span> การรวมระเบียน (Merge)</a>
-      <a href="#s5"><span class="no">05</span> รูปแบบข้อมูลตอบกลับ</a>
-      <a href="#s6"><span class="no">06</span> Cache และ Fallback</a>
-      <a href="#s7"><span class="no">07</span> แผนการนำไปใช้งาน</a>
-      <a href="#s8"><span class="no">08</span> สรุปบทเรียน</a>
+      <a href="#s1" class="active"><span class="no">01</span> เกี่ยวกับเอกสารนี้</a>
+      <a href="#s2"><span class="no">02</span> องค์ประกอบของ API Spec</a>
+      <a href="#s3"><span class="no">03</span> ขั้นตอนการสร้างสเปก</a>
+      <a href="#s4"><span class="no">04</span> ตัวอย่าง Request</a>
+      <a href="#s5"><span class="no">05</span> ตัวอย่าง Response</a>
+      <a href="#s6"><span class="no">06</span> ตารางข้อผิดพลาด</a>
+      <a href="#s7"><span class="no">07</span> การตรวจสอบและเผยแพร่</a>
+      <a href="#s8"><span class="no">08</span> สรุปและทรัพยากร</a>
     </nav>
     <div class="prog">
       <div class="lbl"><span>ความคืบหน้า</span><span>14%</span></div>
@@ -191,165 +190,209 @@
 
   <!-- ═══════════ MAIN ═══════════ -->
   <main>
-    <div class="crumb">หลักสูตร Enlite Integration &nbsp;›&nbsp; <b>บทที่ 3: การดึงข้อมูลสองภาษา</b></div>
+    <div class="crumb">เอกสารอ้างอิง &nbsp;›&nbsp; <b>การสร้าง API Specification และตัวอย่าง Request/Response</b></div>
 
     <!-- HERO -->
     <div class="hero">
-      <span class="kicker">บทเรียนที่ 3</span>
-      <h1>การดึงข้อมูล Enlite สองภาษา (TH/EN) และการรวมระเบียนเข้าด้วยกัน</h1>
-      <p class="sub">เรียนรู้วิธียิง API Enlite คู่ขนานสองภาษา เก็บผลลัพธ์อย่างไรไม่ให้ชนกัน และแสดงชื่อบุคคล/นิติบุคคลได้ทั้งภาษาไทยและภาษาอังกฤษในผลลัพธ์เดียว</p>
+      <span class="kicker">API SPECIFICATION GUIDE</span>
+      <h1>การสร้าง API Specification และตัวอย่างการเรียกใช้–ตอบกลับ</h1>
+      <p class="sub">คู่มือสำหรับทีมพัฒนา: องค์ประกอบของสเปก OpenAPI, ขั้นตอนการสร้างสเปกทีละส่วน พร้อมตัวอย่าง Request และ Response จริงของ UBO External API</p>
       <div class="meta">
-        <span><span class="dot"></span>เวลาอ่าน <b>~8 นาที</b></span>
-        <span><span class="dot"></span>ระดับ <b>Intermediate</b></span>
+        <span><span class="dot"></span>มาตรฐาน <b>OpenAPI 3.0.3</b></span>
+        <span><span class="dot"></span>สเปกอ้างอิง <b>v1.2.1</b></span>
         <span><span class="dot"></span>อัปเดต <b>5 พ.ย. 2569</b></span>
       </div>
     </div>
 
-    <!-- 1 OBJECTIVES -->
+    <!-- 1 ABOUT -->
     <section id="s1">
-      <h2><span class="num">1</span> เป้าหมายการเรียนรู้</h2>
-      <p class="lead">จบบทเรียนนี้ ผู้เรียนจะสามารถ…</p>
-      <div class="objectives" style="margin-bottom:0">
-        <h3><span class="ico">◎</span> สิ่งที่จะได้เรียนรู้</h3>
+      <h2><span class="num">1</span> เกี่ยวกับเอกสารนี้</h2>
+      <p class="lead">วัตถุประสงค์และขอบเขตของเอกสาร</p>
+      <div class="objectives" style="margin-bottom:20px">
+        <h3><span class="ico">◎</span> เอกสารนี้ครอบคลุม</h3>
         <ul>
-          <li>อธิบายได้ว่าทำไมข้อมูล Enlite จึงต้องยิง <b>2 ครั้ง (ภาษาไทย + ภาษาอังกฤษ)</b></li>
-          <li>วาด flow การยิงคู่ขนาน (parallel fetch) และระบุ cache ต่อภาษา</li>
-          <li>เลือกวิธีจับคู่ระเบียนถูกต้อง — ด้วย <b>ตำแหน่ง (level + seq)</b> ไม่ใช่ชื่อ</li>
-          <li>ระบุ field ใหม่ที่เพิ่มใน API Response และผลกระทบต่อผู้บริโภคข้อมูล</li>
-          <li>อธิบายพฤติกรรมเมื่อภาษาใดภาษาหนึ่งล้มเหลว (graceful fallback)</li>
+          <li>องค์ประกอบของ API Specification (OpenAPI 3.0.3) และแต่ละส่วนทำหน้าที่อะไร</li>
+          <li>ขั้นตอนการสร้างสเปกตั้งแต่เริ่มจนถึงขั้นตรวจสอบ</li>
+          <li><b>ตัวอย่าง Request</b> — การเรียกใช้ API ครบ: endpoint, headers, body</li>
+          <li><b>ตัวอย่าง Response</b> — ทั้งกรณีสำเร็จ (200) และข้อผิดพลาด (401/429)</li>
+          <li>ตารางข้อผิดพลาดทั้งหมดที่ API ตอบกลับ</li>
+          <li>กระบวนการทำงาน: design-first → validate → เผยแพร่</li>
         </ul>
       </div>
-    </section>
-
-    <!-- 2 WHY -->
-    <section id="s2">
-      <h2><span class="num">2</span> ทำไมต้องดึงข้อมูล 2 ภาษา</h2>
-      <p class="lead">ข้อจำกัดของต้นทางข้อมูลที่ทำให้ต้องยิงสองครั้ง</p>
-      <p>Enlite เปิดให้เรียกข้อมูลได้ <b>ครั้งละ 1 ภาษา</b> ต่อ 1 คำขอ โดยระบุผ่าน element <code>&lt;language&gt;</code> โครงสร้างระเบียนเหมือนกันทุกประการต่างแค่ชื่อที่บันทึกไว้คนละชุด</p>
-      <div class="grid2">
-        <div class="card">
-          <h4><span class="pill">TH</span> เวอร์ชันภาษาไทย</h4>
-          <p>ชื่อบุคคล ชื่อบริษัทผู้ถือ และชื่อถนน/ที่อยู่ บันทึกเป็นภาษาไทย เช่น "นายสมชาย ใจดี" / "บริษัท เอส จำกัด"</p>
-        </div>
-        <div class="card">
-          <h4><span class="pill">EN</span> เวอร์ชันภาษาอังกฤษ</h4>
-          <p>ระเบียนชุดเดียวกันแต่ชื่อเป็นอังกฤษ เช่น "Mr. Somchai Jaidee" / "S CO., LTD." — ตัวอย่างจริง: 0105565005891 → "Ekachai Yimsakul"</p>
-        </div>
-      </div>
-      <div class="note warn"><span class="ic">⚠️</span><div><b>ข้อจำกัดสำคัญ:</b> ต้นทาง<b>ไม่มีชื่อ 2 ช่องใน response เดียว</b> — ระบบแปลงภาษาเองไม่ได้ (ไม่มีฐานข้อมูลชื่อคู่ และไม่ควรเดา) จึงต้องยิงทั้งสองภาษาแล้วรวมผลเอง</div></div>
-    </section>
-
-    <!-- 3 ARCH -->
-    <section id="s3">
-      <h2><span class="num">3</span> สถาปัตยกรรม: Dual-Language Fetch</h2>
-      <p class="lead">ยิงคู่ขนาน · เก็บ cache แยกภาษา · รวมผลด้วยตำแหน่งระเบียน</p>
-      <div class="flow">
-        <div class="fnode"><b>รับเลขทะเบียนนิติบุคคล</b> (13 หลัก)</div>
-        <div class="farrow"></div>
-        <div class="fnode accent">มี Cache วันนี้ทั้ง TH และ EN หรือไม่?</div>
-        <div class="farrow"></div>
-        <div class="fnode dark"><b>asyncio.gather()</b> — ยิง 2 คำขอคู่ขนาน</div>
-        <div class="fsplit" style="margin-top:6px">
-          <div class="fnode teal">POST <code>&lt;language&gt;TH</code></div>
-          <div class="fnode teal">POST <code>&lt;language&gt;EN</code></div>
-        </div>
-        <div class="farrow"></div>
-        <div class="fnode">บันทึก <b>Cache แยกต่อภาษา</b> — <code>enlite:{regis}:th:{date}</code> / <code>:en:{date}</code></div>
-        <div class="farrow"></div>
-        <div class="fnode accent"><b>MERGE</b> — จับคู่ระเบียนด้วยตำแหน่ง (level + seq)</div>
-        <div class="farrow"></div>
-        <div class="fnode">Ownership Engine คำนวณสัดส่วนหุ้น <b>บนชุด TH ชุดเดียว</b></div>
-        <div class="farrow"></div>
-        <div class="fnode dark"><b>Response</b> — ชื่อ <code>*_th</code> + <code>*_en</code> ครบทุก field</div>
-      </div>
-      <div class="note tip"><span class="ic">💡</span><div><b>_latency ไม่เพิ่ม:</b> สองคำขอวิ่งคู่ขนาน เวลาประมวลผลใกล้เคียงการยิงครั้งเดียว — และ regis เดิมภายในวันเดิมจะไม่ยิงซ้ำ (cache hit)</div></div>
-    </section>
-
-    <!-- 4 MERGE -->
-    <section id="s4">
-      <h2><span class="num">4</span> การรวมระเบียน (Merge Rules)</h2>
-      <p class="lead">จับคู่อย่างไรให้ถูกต้องเมื่อชื่อคนละภาษา</p>
       <table>
-        <thead><tr><th style="width:26%">ประเภทระเบียน</th><th style="width:34%">วิธีจับคู่</th><th>เหตุผล</th></tr></thead>
+        <thead><tr><th style="width:30%">สำหรับใคร</th><th>ใช้เอกสารนี้ทำอะไร</th></tr></thead>
         <tbody>
-          <tr><td><b>นิติบุคคล</b> (ผู้ถือหุ้นบริษัท)</td><td><code>registration_id</code></td><td>เลขทะเบียนตรงกัน 100% ทั้งสองภาษา</td></tr>
-          <tr><td><b>บุคคล / กรรมการ</b></td><td><code>level</code> + <code>seq</code> (ตำแหน่ง)</td><td>บุคคลไม่มี ID — โครงระเบียนตรงกันทุกแถว ต่างแค่ชื่อ — <b>ห้าม match ด้วยชื่อ</b> เพราะคนละภาษาอยู่แล้ว</td></tr>
-          <tr><td><b>คู่บังคับ</b> (paired cache)</td><td>TH/EN ต้องเป็นชุดวันเดียวกัน</td><td>กันกรณี data generation คนละชุด — ลำดับ/สัดส่วนอาจต่างกัน</td></tr>
+          <tr><td><b>ผู้สร้าง/ดูแลสเปก</b></td><td>ยึดโครงสร้างและขั้นตอนสร้างสเปกให้ถูกต้องตามมาตรฐาน</td></tr>
+          <tr><td><b>ผู้เรียกใช้ API</b></td><td>ดูตัวอย่าง request/response แล้วนำไปเขียนโค้ดเชื่อมต่อได้ทันที</td></tr>
+          <tr><td><b>ผู้ตรวจสอบ</b></td><td>ใช้เป็นเกณฑ์เทียบว่าสเปก/ระบบตรงตาม spec หรือไม่</td></tr>
         </tbody>
       </table>
-      <div class="note key"><span class="ic">🔑</span><div><b>หลักคิด:</b> รวมผล <i>หลัง</i> คำนวณ — Ownership Engine ใช้ชุด TH ชุดเดียวคำนวณสัดส่วนและสายการถือหุ้นให้จบ แล้วจึง "เติม" ชื่อภาษาอังกฤษในขั้นตอนสุดท้าย เพื่อไม่ให้ graph/percent คลาดเคลื่อน</div></div>
+    </section>
+
+    <!-- 2 COMPONENTS -->
+    <section id="s2">
+      <h2><span class="num">2</span> องค์ประกอบของ API Spec</h2>
+      <p class="lead">ไฟล์สเปกหนึ่งไฟล์ประกอบด้วยส่วนหลัก 6 ส่วน</p>
+      <table>
+        <thead><tr><th style="width:24%">ส่วน</th><th style="width:40%">หน้าที่</th><th>ตัวอย่างในสเปกจริง</th></tr></thead>
+        <tbody>
+          <tr><td><code>openapi</code> + <code>info</code></td><td>เวอร์ชันมาตรฐาน + ชื่อ/คำอธิบาย/เวอร์ชัน API</td><td><code>3.0.3</code> · UBO Verification System — External Integration API</td></tr>
+          <tr><td><code>servers</code></td><td>base URL ที่จะยิง</td><td><code>https://ubo.lhb.net/api/v1/external</code></td></tr>
+          <tr><td><code>paths</code></td><td>รายการ endpoint + method + operation</td><td><code>POST /ubo-lookup</code>, <code>GET /health</code></td></tr>
+          <tr><td><code>components/schemas</code></td><td>โครงสร้าง request/response ที่ใช้ร่วมกัน</td><td>LookupRequest, LookupResponse, ActionBlock, Error…</td></tr>
+          <tr><td><code>securitySchemes</code></td><td>รูปแบบการยืนยันตัวตน</td><td>Bearer API Key - <code>Authorization: Bearer ...</code></td></tr>
+          <tr><td><code>tags</code></td><td>จัดกลุ่ม endpoint ให้อ่านง่าย</td><td>External · Ops · Token Management</td></tr>
+        </tbody>
+      </table>
+      <div class="note tip"><span class="ic">💡</span><div>สเปกของระบบนี้บันทึกที่ <code>ubo-external-api-v1.2.1.yaml</code> — ไฟล์เดียวใช้สร้างทั้งเอกสารอ้างอิงและหน้า Swagger UI ได้</div></div>
+    </section>
+
+    <!-- 3 BUILD STEPS -->
+    <section id="s3">
+      <h2><span class="num">3</span> ขั้นตอนการสร้างสเปก</h2>
+      <p class="lead">ลำดับการทำงานแบบ design-first — เขียนสเปกก่อน แล้วค่อย implement</p>
+      <ol class="timeline">
+        <li><b>กำหนด info และ servers</b><span>ชื่อ API, เวอร์ชัน (เช่น 1.2.1), คำอธิบายขอบเขต, base URL — เวอร์ชันใน URL path เช่น <code>/api/v1/external</code></span></li>
+        <li><b>ประกาศ paths และ operations</b><span>ทุก endpoint + HTTP method + summary/description + security — เทียบกับ router จริงว่าครบ (เช่น 6 เส้นของ External API)</span></li>
+        <li><b>นิยาม request/response schemas</b><span>โครง body ทั้งฝั่งรับและส่ง แยกเป็น reusable components + ระบุ <code>required</code> ให้ชัด</span></li>
+        <li><b>แนบตัวอย่าง (examples)</b><span>request/response ตัวอย่างจริงทุก scenario — ให้ผู้เรียกดูแล้วเขียนโค้ดได้ทันทีโดยไม่ต้องเดา</span></li>
+        <li><b>ระบุ error responses</b><span>ทุก status code ที่เป็นไปได้ (400/401/403/404/429/503) + รหัสข้อผิดพลาด + ข้อความ</span></li>
+        <li><b>ตรวจสอบ (validate)</b><span>ผ่านตัวตรวจมาตรฐาน — สเปกนี้ผ่าน 12/12 เกณฑ์ (ไม่มีคีย์เฉพาะ 3.1, $ref resolve ครบ, tags ประกาศครบ)</span></li>
+      </ol>
+    </section>
+
+    <!-- 4 REQUEST -->
+    <section id="s4">
+      <h2><span class="num">4</span> ตัวอย่าง Request — การเรียกใช้</h2>
+      <p class="lead">เรียก POST /ubo-lookup ด้วยเลขนิติบุคคล 13 หลัก</p>
+      <h3>HTTP Request</h3>
+      <pre><span class="m">POST</span> /api/v1/external/ubo-lookup HTTP/1.1
+<span class="k">Host</span>: ubo.lhb.net
+<span class="k">Authorization</span>: Bearer <span class="s">YOUR_API_KEY</span>
+<span class="k">Content-Type</span>: application/json
+<span class="k">Accept</span>: application/json          <span class="c">(option)</span>
+<span class="k">User-Agent</span>: CLS/2.1 (contact: cls@lhbank.co.th)   <span class="c">(option)</span></pre>
+      <h3>Body</h3>
+      <pre>{
+  <span class="k">"regis_no"</span>: <span class="s">"0105565005891"</span>
+}</pre>
+      <h3>cURL</h3>
+      <pre>curl -X POST <span class="s">"https://ubo.lhb.net/api/v1/external/ubo-lookup"</span> \
+  -H <span class="s">"Authorization: Bearer YOUR_API_KEY"</span> \
+  -H <span class="s">"Content-Type: application/json"</span> \
+  -d <span class="s">'{"regis_no":"0105565005891"}'</span></pre>
+      <table>
+        <thead><tr><th style="width:26%">Header / Body</th><th style="width:14%">บังคับ</th><th>หมายเหตุ</th></tr></thead>
+        <tbody>
+          <tr><td><code>Authorization</code></td><td><span class="tag warn">บังคับ</span></td><td>Bearer + API key (รูปแบบ <code>ubo_ext_</code> + 40 ตัวอักษร)</td></tr>
+          <tr><td><code>Content-Type</code></td><td><span class="tag warn">บังคับ</span></td><td><code>application/json</code></td></tr>
+          <tr><td><code>Accept</code></td><td><span class="tag opt">(option)</span></td><td>ค่าเริ่มต้นก็เป็น JSON อยู่แล้ว</td></tr>
+          <tr><td><code>User-Agent</code></td><td><span class="tag opt">(option)</span></td><td>ไม่บังคับ — ส่งเพื่อให้ log ระบุแหล่งที่มาได้</td></tr>
+          <tr><td><code>regis_no</code></td><td><span class="tag warn">บังคับ</span></td><td>ตัวเลข 13 หลักเท่านั้น</td></tr>
+        </tbody>
+      </table>
     </section>
 
     <!-- 5 RESPONSE -->
     <section id="s5">
-      <h2><span class="num">5</span> รูปแบบข้อมูลตอบกลับ</h2>
-      <p class="lead">Field ที่เพิ่มขึ้น — เทียบเดิมกับใหม่</p>
-      <table>
-        <thead><tr><th style="width:22%">ส่วนที่แสดงผล</th><th style="width:30%">เดิม</th><th style="width:34%">ใหม่</th><th>สถานะ</th></tr></thead>
-        <tbody>
-          <tr><td>ผู้ถือหุ้น (UBO)</td><td><code>person_name</code></td><td><code>person_name_th</code> · <code>person_name_en</code></td><td><span class="tag new">เพิ่มใหม่</span></td></tr>
-          <tr><td>กรรมการ</td><td><code>full_name</code></td><td><code>full_name_th</code> · <code>full_name_en</code></td><td><span class="tag new">เพิ่มใหม่</span></td></tr>
-          <tr><td>สายถือหุ้น (paths)</td><td><code>entity_name</code></td><td><code>entity_name_th</code> · <code>entity_name_en</code></td><td><span class="tag new">เพิ่มใหม่</span></td></tr>
-          <tr><td>ชื่อบริษัทเป้าหมาย</td><td><code>name_th</code> · <code>name_en</code></td><td>คงเดิม</td><td><span class="tag keep">มีอยู่แล้ว</span></td></tr>
-          <tr><td>ชื่อเดิมทั้งหมด</td><td><code>person_name</code> ฯลฯ</td><td>ยังส่งต่อเหมือนเดิม (= ภาษาไทย)</td><td><span class="tag keep">เข้ากันได้</span></td></tr>
-        </tbody>
-      </table>
-      <div class="note tip"><span class="ic">💡</span><div>ผู้บริโภคเดิมที่ยังไม่อัปเดตโค้ด <b>ใช้ต่อได้ทันที</b> — field เดิมไม่ถูกตัดออก เพียงแต่จะได้ชื่อไทยเป็นค่าหลักเหมือนเดิม</div></div>
-    </section>
-
-    <!-- 6 CACHE/FALLBACK -->
-    <section id="s6">
-      <h2><span class="num">6</span> Cache และ Fallback</h2>
-      <p class="lead">ระบบต้องไม่ล้มเมื่อภาษาใดภาษาหนึ่งมีปัญหา</p>
-      <h3>กลไก Cache</h3>
-      <table>
-        <thead><tr><th style="width:34%">รายการ</th><th>รายละเอียด</th></tr></thead>
-        <tbody>
-          <tr><td><code>enlite:{regis}:th:{date}</code></td><td>แยกต่อภาษา หมดอายุเที่ยงคืน (ICT)</td></tr>
-          <tr><td><code>paired cache rule</code></td><td>ถ้าภาษาใดขาด → ยิงคู่ใหม่ทั้งคู่ (ไม่เอาสองวันมารวมกัน)</td></tr>
-          <tr><td>ผลตอบแทน</td><td>regis ซ้ำภายในวันเดิม = ไม่ยิงซ้ำเลย · ลด load ต่อ Enlite ได้ x2</td></tr>
-        </tbody>
-      </table>
-      <h3>พฤติกรรมเมื่อล้มเหลว</h3>
+      <h2><span class="num">5</span> ตัวอย่าง Response — การตอบกลับ</h2>
+      <p class="lead">กรณีสำเร็จ (200) และกรณีถูกปฏิเสธ (401/429)</p>
+      <h3>200 — สำเร็จ</h3>
+      <pre>{
+  <span class="k">"regis_no"</span>: <span class="s">"0105565005891"</span>,
+  <span class="k">"status"</span>: 200,
+  <span class="k">"order_time_request"</span>: <span class="s">"2026-11-05T10:32:15+07:00"</span>,
+  <span class="k">"meta"</span>: { <span class="k">"data_as_of"</span>: <span class="s">"2026-10-31"</span>, <span class="k">"source"</span>: <span class="s">"live"</span>,
+            <span class="k">"threshold"</span>: 25, <span class="k">"completeness"</span>: { <span class="k">"complete"</span>: true } },
+  <span class="k">"company_profile"</span>: {
+    <span class="k">"name_th"</span>: <span class="s">"นูออโว พลัส"</span>, <span class="k">"name_en"</span>: <span class="s">"NUOVO PLUS"</span>,
+    <span class="k">"registration_id"</span>: <span class="s">"0105565005891"</span>, <span class="k">"status"</span>: <span class="s">"จดทะเบียนแล้ว"</span>
+  },
+  <span class="k">"official_signatory"</span>: <span class="s">"Darungporn Kamolpus"</span>,
+  <span class="k">"directors"</span>: [ { <span class="k">"full_name"</span>: <span class="s">"Darungporn Kamolpus"</span>, <span class="k">"is_signatory"</span>: true } ],
+  <span class="k">"ubo_candidates"</span>: [ {
+    <span class="k">"person_name"</span>: <span class="s">"Ekachai Yimsakul"</span>,
+    <span class="k">"entity_type"</span>: <span class="s">"PERSON"</span>, <span class="k">"effective_ownership"</span>: 25.5,
+    <span class="k">"qualified"</span>: true, <span class="k">"status"</span>: <span class="s">"DIRECT_UBO"</span>,
+    <span class="k">"action"</span>: { <span class="k">"code"</span>: <span class="s">"NEEDS_REVIEW"</span>, <span class="k">"message_th"</span>: <span class="s">"ต้องตรวจสอบเพิ่ม"</span> },
+    <span class="k">"paths"</span>: [ { <span class="k">"ownership_type"</span>: <span class="s">"INDIRECT"</span>, <span class="k">"ownership_percentage"</span>: 25.5 } ]
+  } ],
+  <span class="k">"aml"</span>: { <span class="k">"list_size"</span>: 120, <span class="k">"excluded_count"</span>: 0 }
+}</pre>
+      <div class="note tip"><span class="ic">💡</span><div>ทุกคำขอ (รวมข้อผิดพลาด) จะได้ header ควบคุม: <code>X-RateLimit-Limit</code> · <code>X-RateLimit-Remaining</code> · <code>X-RateLimit-Reset</code> — และเมื่อโดนจำกัดจะมี <code>Retry-After</code> (วินาที)</div></div>
       <div class="grid2">
-        <div class="card"><h4><span class="pill" style="background:#fee2e2;color:#b91c1c">EN</span> ยิง EN ไม่สำเร็จ</h4><p>คง <code>*_en = null</code> ทุก field + เพิ่ม warning — คำขอ<b>ยังสำเร็จ 200</b> ด้วยชื่อไทย</p></div>
-        <div class="card"><h4><span class="pill" style="background:#fee2e2;color:#b91c1c">TH</span> ยิง TH ไม่สำเร็จ</h4><p>ล้มทั้งคู่ → ตอบ 503 <code>UPSTREAM_UNAVAILABLE</code> ตาม contract เดิม (ชุดข้อมูลต้องมาจากวันเดียวกัน)</p></div>
+        <div class="card">
+          <h4><span class="pill">401</span> ไม่ผ่านการยืนยันตัวตน</h4>
+          <pre style="margin-top:8px">{ <span class="k">"status"</span>: 401,
+  <span class="k">"error_code"</span>: <span class="s">"INVALID_TOKEN"</span>,
+  <span class="k">"message_th"</span>: <span class="s">"API key ไม่ถูกต้อง..."</span> }</pre>
+        </div>
+        <div class="card">
+          <h4><span class="pill">429</span> เรียกถี่เกินกำหนด</h4>
+          <pre style="margin-top:8px">{ <span class="k">"status"</span>: 429,
+  <span class="k">"error_code"</span>: <span class="s">"RATE_LIMIT_EXCEEDED"</span>,
+  <span class="k">"message_th"</span>: <span class="s">"เรียกใช้ API บ่อยเกินไป..."</span> }
+<span class="c">+ header: Retry-After: 37</span></pre>
+        </div>
       </div>
     </section>
 
-    <!-- 7 PLAN -->
-    <section id="s7">
-      <h2><span class="num">7</span> แผนการนำไปใช้งาน</h2>
-      <p class="lead">ลำดับงานที่จะส่งมอบ — เริ่มจากตรวจสอบของจริงก่อนเขียนโค้ด</p>
-      <ol class="timeline">
-        <li><b>Discovery — ยืนยัน parameter ของ Enlite จริง</b><span>ทดลองยิง 2 เวอร์ชัน เทียบผลลัพธ์จริงว่าช่องไหนเปลี่ยนบ้าง + แก้ mock ให้รองรับ <code>&lt;language&gt;</code></span><br><span class="who hou">Houston</span><span class="who t3">T3</span></li>
-        <li><b>Client — ฟังก์ชันยิงคู่ขนาน + Cache แยกภาษา</b><span><code>fetch(regis, lang)</code> + <code>asyncio.gather</code> + paired-cache rule</span><br><span class="who t3">T3</span></li>
-        <li><b>Merge — จับคู่ตำแหน่ง + เพิ่ม field _en</b><span>raw → parser → engine ส่งต่อชื่ออังกฤษทุกชั้น</span><br><span class="who t3">T3</span></li>
-        <li><b>API &amp; หน้าผลลัพธ์ — เพิ่ม field แสดงผล</b><span>UBO candidates · directors · paths · External API response</span><br><span class="who t3">T3</span></li>
-        <li><b>เอกสาร — อัปเดตสเปก OpenAPI + คู่มือ</b><span>Swagger, Developer Guide (ฉบับทีมพัฒนา + ฉบับภายนอก)</span><br><span class="who hou">Houston</span></li>
-        <li><b>ทดสอบ E2E</b><span>ตัวอย่าง regis <code>0105565005891</code> + scenario fallback</span><br><span class="who t3">T3</span></li>
-      </ol>
+    <!-- 6 ERRORS -->
+    <section id="s6">
+      <h2><span class="num">6</span> ตารางข้อผิดพลาด</h2>
+      <p class="lead">รหัสข้อผิดพลาดทั้งหมดที่ API ตอบกลับ</p>
+      <table>
+        <thead><tr><th style="width:12%">HTTP</th><th style="width:30%">error_code</th><th>เงื่อนไข</th></tr></thead>
+        <tbody>
+          <tr><td>400</td><td><code>INVALID_REGIS_NO</code></td><td>เลขนิติบุคคลไม่ครบ 13 หลัก / ไม่ใช่ตัวเลข</td></tr>
+          <tr><td>401</td><td><code>TOKEN_REQUIRED</code></td><td>ไม่ส่ง Authorization หรือไม่ขึ้นต้นด้วย Bearer</td></tr>
+          <tr><td>401</td><td><code>INVALID_TOKEN</code></td><td>key ผิด / ถูกเพิกถอน / หมดอายุ / IP ไม่ตรง allowed_ips</td></tr>
+          <tr><td>429</td><td><code>RATE_LIMIT_EXCEEDED</code></td><td>เกิน 100 ครั้ง/นาที ต่อ key (window 60 วินาที) — ตอบ Retry-After</td></tr>
+          <tr><td>429</td><td><code>QUOTA_EXCEEDED</code></td><td>เกินโควตาต่อวัน (ถ้าตั้ง daily_quota) — ตอบ Retry-After ถึงเที่ยงคืน ICT</td></tr>
+          <tr><td>503</td><td><code>UPSTREAM_UNAVAILABLE</code></td><td>ระบบต้นทาง (Enlite) ไม่พร้อมใช้งาน</td></tr>
+        </tbody>
+      </table>
+      <div class="note warn"><span class="ic">⚠️</span><div>ทุก error response มีรูปแบบเดียวกัน: <code>status</code> · <code>error_code</code> · <code>message_th</code> — ควรเทียบจาก <code>error_code</code> เป็นหลัก ไม่ควร match จากข้อความ</div></div>
     </section>
 
-    <!-- 8 TAKEAWAY -->
+    <!-- 7 VALIDATE -->
+    <section id="s7">
+      <h2><span class="num">7</span> การตรวจสอบและเผยแพร่</h2>
+      <p class="lead">จากไฟล์สเปก สู่เอกสารที่ใช้งานได้จริง</p>
+      <div class="flow">
+        <div class="fnode"><b>เขียนสเปก</b> — <code>ubo-external-api-v1.2.1.yaml</code> (design-first)</div>
+        <div class="farrow"></div>
+        <div class="fnode accent"><b>Validate</b> — ตัวตรวจมาตรฐาน OpenAPI + compliance 12 เกณฑ์</div>
+        <div class="farrow"></div>
+        <div class="fnode"><b>Swagger UI</b> — สร้างหน้าให้ลองเรียกได้จากสเปกไฟล์เดียว</div>
+        <div class="farrow"></div>
+        <div class="fnode dark"><b>เผยแพร่</b> — เอกสารอ้างอิง + คู่มือนักพัฒนา (ฉบับภายใน/ภายนอก)</div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h4><span class="pill">CHECK</span> เกณฑ์ที่ตรวจ</h4><p>มี info/servers/paths ครบ · ไม่ใช้คีย์เฉพาะ OpenAPI 3.1 · <code>$ref</code> resolve ทุกจุด · tags ประกาศครบ · response ทุกเส้นระบุ schema</p></div>
+        <div class="card"><h4><span class="pill">RULE</span> กฎการ bump เวอร์ชัน</h4><p>เพิ่ม field ใหม่ = คง v1 · ตัด/เปลี่ยน type = เปิด v2 · เวอร์ชันอยู่ใน URL path (<code>/api/v1/external</code>)</p></div>
+      </div>
+    </section>
+
+    <!-- 8 SUMMARY -->
     <section id="s8" class="takeaway">
-      <h2><span class="num">8</span> สรุปบทเรียน</h2>
-      <p class="lead" style="color:#94a3b8">สิ่งสำคัญที่ควรจดจำจากบทเรียนนี้</p>
+      <h2><span class="num">8</span> สรุปและทรัพยากร</h2>
+      <p class="lead" style="color:#94a3b8">สิ่งสำคัญที่ควรจดจำ</p>
       <ol>
-        <li>Enlite ให้ชื่อ <b>ครั้งละ 1 ภาษา</b> — ต้องยิง 2 ครั้ง แล้วรวมเอง แปลงเองไม่ได้</li>
-        <li>ยิง <b>คู่ขนาน</b> + เก็บ <b>cache แยกภาษา</b> → latency ไม่เพิ่ม, regis ซ้ำวันเดิมไม่ยิงซ้ำ</li>
-        <li>จับคู่ระเบียนด้วย <code>registration_id</code> (บริษัท) และ <code>level + seq</code> (บุคคล) — <b>ไม่ใช่ชื่อ</b></li>
-        <li>คำนวณก่อน <b>เติมชื่อทีหลัง</b> — engine ใช้ชุดเดียว ไม่ปน</li>
-        <li>เดิมค้างไว้ = <b>เข้ากันได้กับระบบเดิม</b> · EN ล้มเหลว = ยังตอบ 200 ด้วยชื่อไทย</li>
+        <li>สเปก = <b>เอกสารสัญญา</b> ระหว่างผู้สร้างระบบกับผู้เรียกใช้ — เขียนก่อน implement แล้วตรวจสอบด้วยตัวตรวจมาตรฐาน</li>
+        <li>องค์ประกอบหลัก 6 ส่วน: info · servers · paths · schemas · security · tags</li>
+        <li>Request ที่ครบ = endpoint + <b>headers ที่บังคับ</b> + body — ส่วนที่เป็น <code>(option)</code> ระบุให้ผู้อ่านรู้ว่าไม่บังคับ</li>
+        <li>Response = ข้อมูล + <code>meta</code> + action block — และ error ทุกกรณีมี <code>error_code</code> คงที่ให้เทียบได้</li>
+        <li>Rate limit 100 ครั้ง/นาที ต่อ key — ใช้ <code>X-RateLimit-*</code> และ <code>Retry-After</code> วางแผนเรียกได้</li>
       </ol>
     </section>
 
     <div class="lessonnav">
-      <a href="#"><span class="dir">‹ บทก่อนหน้า</span><span class="t">บทที่ 2: รูปแบบข้อมูลจาก Enlite</span></a>
-      <a href="#" class="next"><span class="dir">บทถัดไป ›</span><span class="t">บทที่ 4: Ownership Engine และเส้นทางการถือหุ้น</span></a>
+      <a href="https://github.com/houstoncmd/ubo-academy" target="_blank"><span class="dir">Source</span><span class="t">เอกสารนี้บน GitHub →</span></a>
+      <a href="https://github.com/houstoncmd/ubo-academy/blob/main/index.html" target="_blank" class="next"><span class="dir">Document</span><span class="t">ดู HTML ต้นฉบับ →</span></a>
     </div>
 
-    <div class="docfoot">UBO Academy · Training Document Sample · เอกสารตัวอย่างสำหรับนำเสนอบนเว็บไซต์ · อัปเดต 5 พ.ย. 2569</div>
+    <div class="docfoot">UBO API · Specification Guide · เอกสารอ้างอิงสำหรับทีมพัฒนา · อัปเดต 5 พ.ย. 2569</div>
   </main>
 </div>
 
